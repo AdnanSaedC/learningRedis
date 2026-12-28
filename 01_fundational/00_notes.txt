@@ -1,0 +1,55 @@
+redis is in memory DB
+
+Also gives you the option of persistent data when the server gets restarted. It just fetches the data and brings that back into memory, but it serves only through memory as a 
+
+hot record - freequnetly accessed data is kept in memory for fast access. 
+
+Entire architecture is very simple. There is a user. They will talk to the backend, and from the backend, if they need something, they will go to Redis. If they don't find something, they will go to DB. If the thing is a hot record, which means it is being asked frequently, then they will store a copy in Redis, and then they will apply back to the user.
+
+Usually, we keep Redis separated from the server, so the latency is there because of the network thing, but latency is not considered in speed. Also, Postgres allows you to store some data in memory, but usually the database stores some of the data in memory. The only distinction which Redis has is that it stores everything in memory. 
+
+DB is the source of truth and redis cant be a replacement for DB
+
+where we can use redis
+Thing is, when the user scaled really high, you can scale the server, but you cannot scale the DB. Majorly, we have two operations in the DB, which are read and write. We try to optimize the read approach here, but the write thing takes time.
+
+How we configure Redis in such a way that all the servers talk to Redis: if there is a cache, Redis responds. If it is a cache miss, then Redis asks the DB. From that DB, Redis gets the information and responds to the server. Redis acts as a middleman, which reduces the reading pressure for the database. 
+
+it is used to store session and OTP's(beacuse it doesn't reaches the db usually )
+OTP with OTP, we keep something like TTL, which is all about time to live. After the time to live expires, the OTP gets cleaned up. 
+OTP with OTP, we keep something like TTL, which is all about time to live. After the time to live expires, the OTP gets cleaned up. 
+
+How the Flow Works
+Your backend receives a request and checks a counter or cooldown key in Redis (keyed by IP or user ID).
+
+Once attempts cross the threshold (e.g., 6 tries), your backend sets a cooldown value in Redis with a TTL (e.g., 10 minutes).
+
+During that window, the backend reads the cooldown flag from Redis and rejects the request immediately without querying the primary database.
+
+When the TTL expires, Redis auto-deletes the key, automatically unblocking the user.
+
+We also use Redis for queuing the request, and we use backend application instances as workers.
+
+Let's say you have an email, and you have a backend which sends email. We take all the details and, let's say, batch them into 10. Then we just create, let's say, 10 instances of the backend, and we name these as instances as workers. We ask those workers to take the data from the mail and then send the concerned mail. If it is successful, mark it as success; else, mark it as a failure.
+
+For this purpose also, we use Redis because they provide you a queuing/list feature. 
+The most appropriate or most used way of storing data in Redis is a key-value pair. This is how it got the name of Redis, which is RE, standing for read and read-only dictionary database. D stands for dictionary. 
+
+For example, let's say OTP:number is the key, and the OTP is the value. You can also store JSON data for the value that is completely normal. Another thing is that there is something called TTL for each and every key-value pair. You have to give the TTL as well. As soon as the time exceeds, the data becomes invalid/delete, and this entire thing is done by Redis itself. It's a feature given by Redis.  
+
+is a checklist which you can keep in mind while creating, while figuring out whether this application is made for Redis or not:
+- If you want to reduce the read pressure, Redis can be a solution.
+- Temporary data like OTP, session, etc.: Redis can be a solution.
+- Shared counter (for example, likes, share, etc.), where multiple instances of the server are going to read that data: you can take Redis as one solution.
+- Background job, because Redis gives you a feature of queuing. If you want to solve a particular thing which involves a background job, then Redis could be a solution.
+These are something which you can keep in mind while doing this, while deciding whether the problem needs to be solved and whether Redis is a particular solution for this particular problem or not.
+
+
+A popular option alternative to Redis is KeyDB, and it's a drop-in replacement for Redis. Drop-in replacement means you have to just change the environment variable, and the entire application will work exactly as it was working with Redis. 
+
+dragonfly db valkey mamcashed upstach(it is a plateform)
+
+
+We can also serve hello bars or banners, which talk about discounts, and the values of them are stored in the DP, but usually they are served from Redis itself. Those discount banners, which you get whenever you are opening Snapdeal, you are getting some discounts, right? These are the things which are given from Redis, not from the actual db 
+
+The only reason why they go with this approach is that a lot of people are going to ping this, and it is going to ping every time the frontend is going to load. It's a better thing to go with this approach. You can also go with frontend-level caching, like making it static, but it's better because you can update with the dashboard in the backend. 

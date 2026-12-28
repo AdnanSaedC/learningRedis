@@ -1,0 +1,28 @@
+services:
+  myRedis:
+    image: redis:7-alpine
+    container_name: myRedis
+    ports:
+      - "6379:6379"
+    # this are nothing but commands with space separated arguments, so you can use either a string or an array of strings
+    command: ["redis-server", "--appendonly", "yes"]
+    # store the data in a volume so that it persists even if the container is removed
+    volumes:
+      # i guess data is like parent directory and the redis-data is like child directory, so the data will be stored in redis-data directory
+      - redis-data:/data
+
+  myMongo:
+    image: mongo:7.0.3
+    container_name: myMongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: redis_database
+
+    # store the data in a volume so that it persists even if the container is removed
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  redis-data:
+  mongo-data:
