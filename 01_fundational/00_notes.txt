@@ -53,3 +53,17 @@ dragonfly db valkey mamcashed upstach(it is a plateform)
 We can also serve hello bars or banners, which talk about discounts, and the values of them are stored in the DP, but usually they are served from Redis itself. Those discount banners, which you get whenever you are opening Snapdeal, you are getting some discounts, right? These are the things which are given from Redis, not from the actual db 
 
 The only reason why they go with this approach is that a lot of people are going to ping this, and it is going to ping every time the frontend is going to load. It's a better thing to go with this approach. You can also go with frontend-level caching, like making it static, but it's better because you can update with the dashboard in the backend. 
+
+Everything in Redis is atomic in nature, and it works in this manner. There is no thing called concurrency and all. It works simply in this fashion: it is very simple, and it's all about when you are doing a particular operation, it will execute, and then only the next operation will be performed. My understanding is that there are five things which want to update. They will come in a queue, and one by one, they will execute. There is nothing called concurrency at all. It's just a singular thing. 
+
+So, Redis is primarily memory-based storage, but can also be configured in such a way that it can periodically dump the data onto the disk as 
+
+Also works with something called an append-only file, where every command which is being fired towards Redis, it stores somewhere, and it helps to recreate or replicate the same thing again. 
+
+It's full. It allows you to remove the key-value pair which you don't want. There are a bunch of strategies for that, and you can choose the strategy which you want. 
+
+The way Redis works is very simple. It stores everything as a string, and whenever it has to do some sort of operation, it converts that from Redis to an integer, then does the operation, and then converts back to a string. It supports only 16 encodings, 16 types.
+
+For that, they went with bits in order to store which type it is, and that helps. Instead of storing them directly as an integer, this approach helped them save 4 bytes into 4 bits. This made them save 3 bytes because if they went with an integer and all 16 types, they would have gone with 4 bytes for them. They didn't for 
+
+The entire thing is that Redis gives you multiple bunches of commands, and some of them are atomic. Atomic helps you to prevent errors since all of the commands are atomic. If your function executes multiple commands, there is a chance of error happening when you execute a very complex command, which itself does four or three things. The entire rollback, everything, is given to you by default, so it helps you a lot. That is the entire thing. If, instead of using that complex command, you go on with a simple command, you may get an error. That's how Redis 
